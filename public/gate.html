@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DPI Gate Probe</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1420; color: #dfe6ff;
+               font: 13px/1.6 "Cascadia Code", Consolas, monospace; overflow: hidden; }
+  /* 标尺元素：已知 CSS 位置与尺寸，用于判定 CSS 布局是否被整体缩放/偏移 */
+  #probe { position: absolute; left: 100px; top: 100px; width: 40px; height: 40px;
+           background: #4f6bff; border-radius: 6px; }
+  #probe2 { position: absolute; left: 200px; top: 200px; width: 120px; height: 30px;
+            background: #22c55e; border-radius: 6px; }
+  #info { position: absolute; left: 12px; bottom: 12px; white-space: pre; opacity: .85; }
+  #label { position: absolute; right: 12px; top: 12px; font-size: 15px; font-weight: 700;
+           color: #9db4ff; }
+</style>
+</head>
+<body>
+<div id="probe"></div>
+<div id="probe2"></div>
+<div id="label">—</div>
+<div id="info">waiting…</div>
+
+<script>
+  // 只用 Tauri 始终注入的 __TAURI_INTERNALS__，不依赖 withGlobalTauri
+  const I = window.__TAURI_INTERNALS__;
+  const invoke = (cmd, args) => I.invoke(cmd, args || {});
+
+  const LABEL =
+    (I && I.metadata && I.metadata.currentWindow && I.metadata.currentWindow.label) || "unknown";
+  document.getElementById("label").textContent = LABEL;
+
+  let lastMouse = null;
+  window.addEventListener("mousemove", (e) => {
+    lastMouse = { clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY };
+  }, { passive: true });
+
+  function collect(seq) {
+    const r1 = document.getElementById("probe").getBoundingClientRect();
+    const r2 = document.getElementById("probe2").getBoundingClientRect();
+    return {
+      seq: seq || 0,
+      dpr: window.devicePixelRatio,
+      innerW: window.innerWidth,
+      innerH: window.innerHeight,
+      screenW: window.screen.width,
+      screenH: window.screen.height,
+      vvScale: window.visualViewport ? window.visualViewport.scale : 1,
+      rulerX: r1.left, rulerY: r1.top, rulerW: r1.width, rulerH: r1.height,
+      ruler2X: r2.left, ruler2Y: r2.top, ruler2W: r2.width, ruler2H: r2.height,
+      lastMouse: lastMouse,
+    };
+  }
+
+  function paint(m, phase) {
+    document.getElementById("info").textContent =
+      `label=${LABEL}\nphase=${phase}\ndpr=${m.dpr}\n` +
+      `inner=${m.innerW} x ${m.innerH} (CSS px)\nscreen=${m.screenW} x ${m.screenH}\n` +
+      `vvScale=${m.vvScale}\nruler1=(${m.rulerX},${m.rulerY}) ${m.rulerW}x${m.rulerH}\n` +
+      `ruler2=(${m.ruler2X},${m.ruler2Y}) ${m.ruler2W}x${m.ruler2H}\n` +
+      `mouse=${m.lastMouse ? JSON.stringify(m.lastMouse) : "N/A"}`;
+  }
+
+  // 采集入口：由 Rust 侧通过 eval 主动触发（见 window.__gateBeat），
+  // 不依赖页面定时器 —— 嵌入后窗口可能被系统冻结/节流，定时器会停摆。
+  let seq = 0;
+  window.__gateBeat = function () {
+    seq += 1;
+    const s = seq;
+    invoke("gate_metrics", { label: LABEL, metrics: collect(s) }).catch((e) => {
+      invoke("gate_error", { label: LABEL, msg: `beat#${s} 上报失败: ${String(e)}` }).catch(() => {});
+    });
+  };
+  window.addEventListener("error", (e) => {
+    invoke("gate_error", { label: LABEL, msg: `${e.message} @${e.lineno}:${e.colno}` }).catch(() => {});
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    invoke("gate_error", { label: LABEL, msg: "unhandledrejection: " + String(e.reason) }).catch(() => {});
+  });
+
+  (async () => {
+    if (!I) {
+      document.getElementById("info").textContent = "ERR: __TAURI_INTERNALS__ 不存在";
+      return;
+    }
+    paint(collect(0), "start");
+    window.__gateBeat();
+  })();
+</script>
+</body>
+</html>
+

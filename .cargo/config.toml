@@ -1,0 +1,19 @@
+# 兼容修复（Rust 1.99 + indexmap 1.9.3）
+#
+# 现象：编译 schemars 0.8.22（Tauri 的传递依赖）时报
+#   error[E0107]: struct takes 3 generic arguments but 2 generic arguments were supplied
+#   --> schemars-0.8.22/src/lib.rs:12:32  ( indexmap::IndexMap<K, V> )
+#
+# 根因：indexmap 1.x 的 build.rs 依赖 autocfg 探测 sysroot 里是否存在 `std`，
+#       探测失败时不会 emit `has_std`，于是 map.rs 走 `#[cfg(not(has_std))]` 分支，
+#       `IndexMap<K, V, S>` 失去默认类型参数 `S = RandomState`，两参调用即报错。
+#       实测该 build script 输出只有 `cargo:rustc-check-cfg=cfg(has_std)`，确无 rustc-cfg。
+#
+# 处理：直接声明 `has_std`。该 cfg 仅被 indexmap 1.x/2.x 使用，二者在本项目下都应走 std 分支，
+#       影响可控；且 build.rs 已声明 check-cfg，不会触发 unexpected_cfgs 告警。
+#
+# 说明：这是对「本机 Rust 工具链 + 依赖版本」组合的工程绕过，不改变任何业务逻辑。
+#       待 indexmap/autocfg 上游修复或换用不依赖 indexmap 1.x 的 Tauri 版本后可删除本文件。
+[build]
+rustflags = ["--cfg", "has_std"]
+

@@ -1,0 +1,74 @@
+[package]
+name = "desktop-organizer"
+version = "0.1.0"
+description = "桌面管理大师 · 桌面文件可视化分类工具"
+authors = ["Desktop Organizer"]
+edition = "2021"
+rust-version = "1.90"
+
+# 可执行文件名（用户可见的「启动程序」名）
+[[bin]]
+name = "桌面管理大师"
+path = "src/main.rs"
+
+[lib]
+# 唯一化 lib 名，避免与 bin 名冲突（Windows 上的已知问题）
+name = "desktop_organizer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+# 生产构建必须启用：内嵌前端资源、关闭 devUrl（tauri 的 `dev` cfg = !custom-protocol）。
+# `npm run tauri build` / `tauri build` 会自动启用；手动构建请用：
+#   cargo build --release --features tauri/custom-protocol
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = [
+    "png",
+    "jpeg",
+    "bmp",
+    "gif",
+    "webp",
+] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_IO",
+    "Win32_System_Kernel",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_Storage_FileSystem",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+

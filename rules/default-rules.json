@@ -1,0 +1,139 @@
+{
+  "$schema": "./rules.schema.json",
+  "version": 1,
+  "description": "桌面整理大师 · 内置分类规则。优先级：用户自定义 > 内置映射 > 其他。支持扩展名 / 文件名关键词 / 正则三种匹配。",
+  "matchOrder": ["user", "builtin", "fallback"],
+  "fallback": {
+    "id": "other",
+    "name": "其他",
+    "color": "#8b93a7"
+  },
+  "categories": [
+    {
+      "id": "shortcut",
+      "name": "快捷方式",
+      "color": "#4f8cff",
+      "match": {
+        "ext": [".lnk", ".url"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "image",
+      "name": "图片",
+      "color": "#ff6f91",
+      "match": {
+        "ext": [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".heic", ".svg", ".tiff"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "design",
+      "name": "设计稿",
+      "color": "#b06bff",
+      "match": {
+        "ext": [".psd", ".ai", ".xd", ".fig", ".sketch"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "document",
+      "name": "文档",
+      "color": "#2fb3a5",
+      "match": {
+        "ext": [".doc", ".docx", ".pdf", ".txt", ".md", ".rtf"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "spreadsheet",
+      "name": "表格",
+      "color": "#2e9e5b",
+      "match": {
+        "ext": [".xls", ".xlsx", ".csv"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "presentation",
+      "name": "演示",
+      "color": "#f2994a",
+      "match": {
+        "ext": [".ppt", ".pptx", ".key"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "video",
+      "name": "视频",
+      "color": "#e05c5c",
+      "match": {
+        "ext": [".mp4", ".mov", ".avi", ".mkv", ".flv", ".wmv"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "audio",
+      "name": "音频",
+      "color": "#5c9ee0",
+      "match": {
+        "ext": [".mp3", ".wav", ".flac", ".aac", ".m4a"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "archive",
+      "name": "压缩包",
+      "color": "#c9a227",
+      "match": {
+        "ext": [".zip", ".rar", ".7z", ".tar", ".gz"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "installer",
+      "name": "安装包",
+      "color": "#7a8296",
+      "match": {
+        "ext": [".exe", ".msi", ".dmg", ".apk"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "code",
+      "name": "代码",
+      "color": "#3f7f5f",
+      "match": {
+        "ext": [".js", ".ts", ".py", ".html", ".css", ".java", ".go", ".rs", ".json", ".cpp"],
+        "keyword": [],
+        "regex": []
+      }
+    },
+    {
+      "id": "folder",
+      "name": "文件夹",
+      "color": "#e0b64f",
+      "match": {
+        "isDir": true,
+        "ext": [],
+        "keyword": [],
+        "regex": []
+      }
+    }
+  ],
+  "filter": {
+    "description": "默认过滤名单（隐藏/系统属性文件另由扫描层按属性过滤）",
+    "names": ["desktop.ini", ".ds_store", "thumbs.db"]
+  }
+}
+
